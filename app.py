@@ -15,14 +15,18 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY", "change-this-secret-key")
 
 MODEL_PATH = os.path.join("models", "fake_news_model.pkl")
 
-def get_db_connection():
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        user=os.getenv("DB_USER", "root"),
-        password=os.getenv("DB_PASSWORD", "hema12345@001"),
-        database=os.getenv("DB_NAME", "fake_news_db")
-    )
-
+# Save prediction history only when database is enabled.
+if os.getenv("ENABLE_DB_HISTORY", "true").lower() == "true":
+    connection = get_db_connection()
+    cursor = connection.cursor()
+    sql = """
+        INSERT INTO prediction_history (news_text, prediction, confidence)
+        VALUES (%s, %s, %s)
+    """
+    cursor.execute(sql, (news_text, prediction, confidence))
+    connection.commit()
+    cursor.close()
+    connection.close()
 def load_model():
     if not os.path.exists(MODEL_PATH):
         raise FileNotFoundError(
