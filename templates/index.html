@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Fake News Detection System</h1>
+        <p>Machine Learning + Natural Language Processing</p>
+        <nav><a href="/">Home</a><a href="/history">Prediction History</a></nav>
+    </header>
+
+    <main class="container">
+        <section class="panel">
+            <h2>Check a news article</h2>
+            <p>Paste the headline or article text below.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <label for="news_text">News content</label>
+                <textarea id="news_text" name="news_text" rows="10"
+                    placeholder="Paste news headline or article here..." required>{{ news_text }}</textarea>
+                <button type="submit">Detect News</button>
+            </form>
+
+            {% if prediction %}
+                <div class="result {{ 'real' if prediction == 'REAL' else 'fake' }}">
+                    <h3>Prediction: {{ prediction }} NEWS</h3>
+                    {% if confidence is not none %}
+                        <p>Model confidence: {{ confidence }}%</p>
+                    {% endif %}
+                </div>
+                <p class="note">This is a machine-learning prediction, not proof that the article is true or false. Verify important claims using reliable sources.</p>
+            {% endif %}
+        </section>
+    </main>
+    <footer>Student Project · Fake News Detection System</footer>
+</body>
+</html>

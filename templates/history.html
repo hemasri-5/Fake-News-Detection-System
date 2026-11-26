@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Prediction History</h1>
+        <nav><a href="/">Home</a><a href="/history">Prediction History</a></nav>
+    </header>
+    <main class="container">
+        <section class="panel">
+            <h2>Latest 100 predictions</h2>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+            {% if rows %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>News text</th><th>Prediction</th><th>Confidence</th><th>Date</th></tr></thead>
+                    <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td>{{ row.id }}</td>
+                            <td>{{ row.news_text[:220] }}{% if row.news_text|length > 220 %}...{% endif %}</td>
+                            <td class="{{ 'real-text' if row.prediction == 'REAL' else 'fake-text' }}">{{ row.prediction }}</td>
+                            <td>{{ row.confidence if row.confidence is not none else 'N/A' }}</td>
+                            <td>{{ row.created_at }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p>No prediction history yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
